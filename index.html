@@ -1,0 +1,1632 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#6F4E37">
+    <title>KopiKu Order - Pesan Kopi Favoritmu</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="manifest" href="#" id="manifest-placeholder">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary-color: #6F4E37;
+            --secondary-color: #A0826D;
+            --accent-color: #D4A574;
+            --cream: #F5E6D3;
+            --white: #FFFFFF;
+            --dark: #2C1810;
+            --text-dark: #3E2723;
+            --shadow: rgba(111, 78, 55, 0.1);
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--cream);
+            color: var(--text-dark);
+            overflow-x: hidden;
+        }
+        
+        body.dark-mode {
+            --cream: #1a1a1a;
+            --white: #2d2d2d;
+            --text-dark: #e0e0e0;
+            --shadow: rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Splash Screen */
+        #splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            animation: fadeOut 0.5s ease 2s forwards;
+        }
+        
+        .splash-logo {
+            font-size: 4rem;
+            color: white;
+            animation: bounce 1s ease infinite;
+        }
+        
+        .splash-text {
+            color: white;
+            font-size: 2rem;
+            font-weight: 600;
+            margin-top: 1rem;
+        }
+        
+        .splash-tagline {
+            color: var(--cream);
+            font-size: 1rem;
+            margin-top: 0.5rem;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        @keyframes fadeOut {
+            to {
+                opacity: 0;
+                visibility: hidden;
+            }
+        }
+        
+        /* Loading Animation */
+        .loading-coffee {
+            width: 60px;
+            height: 60px;
+            border: 4px solid var(--cream);
+            border-top: 4px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Navigation */
+        .top-nav {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px var(--shadow);
+        }
+        
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-top: 1px solid rgba(111, 78, 55, 0.1);
+            display: flex;
+            justify-content: space-around;
+            padding: 0.5rem 0;
+            z-index: 1000;
+            box-shadow: 0 -2px 10px var(--shadow);
+        }
+        
+        body.dark-mode .bottom-nav {
+            background: var(--white);
+            border-top-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .nav-item {
+            text-align: center;
+            color: var(--secondary-color);
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            transition: all 0.3s ease;
+            flex: 1;
+        }
+        
+        .nav-item.active {
+            color: var(--primary-color);
+            transform: scale(1.1);
+        }
+        
+        .nav-item i {
+            font-size: 1.5rem;
+            display: block;
+        }
+        
+        .nav-item span {
+            font-size: 0.7rem;
+            display: block;
+            margin-top: 0.2rem;
+        }
+        
+        /* Page Container */
+        .page {
+            display: none;
+            min-height: calc(100vh - 140px);
+            padding-bottom: 80px;
+        }
+        
+        .page.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Auth Pages */
+        .auth-container {
+            max-width: 400px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px var(--shadow);
+        }
+        
+        body.dark-mode .auth-container {
+            background: var(--white);
+        }
+        
+        .auth-logo {
+            text-align: center;
+            font-size: 4rem;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+        
+        .auth-title {
+            text-align: center;
+            color: var(--primary-color);
+            font-weight: 600;
+            margin-bottom: 2rem;
+        }
+        
+        .form-control {
+            border-radius: 10px;
+            padding: 0.75rem 1rem;
+            border: 2px solid var(--cream);
+            transition: all 0.3s ease;
+        }
+        
+        body.dark-mode .form-control {
+            background: #3a3a3a;
+            color: var(--text-dark);
+            border-color: #4a4a4a;
+        }
+        
+        .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(111, 78, 55, 0.25);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border: none;
+            border-radius: 10px;
+            padding: 0.75rem 2rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px var(--shadow);
+        }
+        
+        /* Menu Card */
+        .menu-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px var(--shadow);
+            transition: all 0.3s ease;
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+        
+        body.dark-mode .menu-card {
+            background: var(--white);
+        }
+        
+        .menu-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px var(--shadow);
+        }
+        
+        .menu-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            background: var(--cream);
+        }
+        
+        .menu-body {
+            padding: 1rem;
+        }
+        
+        .menu-title {
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+        
+        .menu-price {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--secondary-color);
+            margin-bottom: 0.5rem;
+        }
+        
+        .favorite-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+        
+        .favorite-btn i {
+            color: var(--secondary-color);
+            font-size: 1.2rem;
+        }
+        
+        .favorite-btn.active i {
+            color: #e74c3c;
+        }
+        
+        /* Cart */
+        .cart-item {
+            background: white;
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 5px var(--shadow);
+        }
+        
+        body.dark-mode .cart-item {
+            background: var(--white);
+        }
+        
+        .cart-total {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            margin-top: 1rem;
+        }
+        
+        /* Payment Methods */
+        .payment-method {
+            background: white;
+            padding: 1rem;
+            border-radius: 10px;
+            border: 2px solid var(--cream);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 1rem;
+        }
+        
+        body.dark-mode .payment-method {
+            background: var(--white);
+            border-color: #4a4a4a;
+        }
+        
+        .payment-method:hover {
+            border-color: var(--primary-color);
+        }
+        
+        .payment-method.selected {
+            border-color: var(--primary-color);
+            background: var(--cream);
+        }
+        
+        body.dark-mode .payment-method.selected {
+            background: #3a3a3a;
+        }
+        
+        /* History */
+        .history-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 10px var(--shadow);
+        }
+        
+        body.dark-mode .history-card {
+            background: var(--white);
+        }
+        
+        .status-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        .status-processing {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .status-completed {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        /* Modal */
+        .modal-content {
+            border-radius: 20px;
+            border: none;
+        }
+        
+        body.dark-mode .modal-content {
+            background: var(--white);
+            color: var(--text-dark);
+        }
+        
+        /* Success Animation */
+        .success-animation {
+            text-align: center;
+            padding: 2rem;
+        }
+        
+        .success-icon {
+            font-size: 5rem;
+            color: #28a745;
+            animation: scaleUp 0.5s ease;
+        }
+        
+        @keyframes scaleUp {
+            0% { transform: scale(0); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+        
+        /* Category Filter */
+        .category-filter {
+            display: flex;
+            gap: 0.5rem;
+            overflow-x: auto;
+            padding: 1rem 0;
+            margin-bottom: 1rem;
+        }
+        
+        .category-btn {
+            padding: 0.5rem 1.5rem;
+            border-radius: 20px;
+            border: 2px solid var(--primary-color);
+            background: white;
+            color: var(--primary-color);
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        body.dark-mode .category-btn {
+            background: var(--white);
+        }
+        
+        .category-btn.active {
+            background: var(--primary-color);
+            color: white;
+        }
+        
+        /* Quantity Control */
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .quantity-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: none;
+            background: var(--primary-color);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        
+        .search-box {
+            position: relative;
+            margin-bottom: 1rem;
+        }
+        
+        .search-box input {
+            padding-left: 2.5rem;
+        }
+        
+        .search-box i {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--secondary-color);
+        }
+        
+        /* Dark Mode Toggle */
+        .dark-mode-toggle {
+            background: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        body.dark-mode .dark-mode-toggle {
+            background: var(--white);
+        }
+        
+        .dark-mode-toggle:hover {
+            transform: rotate(180deg);
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+        }
+        
+        /* Hide scrollbar for category filter */
+        .category-filter::-webkit-scrollbar {
+            display: none;
+        }
+        
+        .badge-cart {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #e74c3c;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <!-- Splash Screen -->
+    <div id="splash-screen">
+        <div class="splash-logo">☕</div>
+        <div class="splash-text">KopiKu Order</div>
+        <div class="splash-tagline">Nikmati Kopi Favoritmu</div>
+    </div>
+
+    <!-- Top Navigation -->
+    <div class="top-nav d-flex justify-content-between align-items-center" id="topNav" style="display: none !important;">
+        <div>
+            <h5 class="mb-0">☕ KopiKu</h5>
+        </div>
+        <div class="d-flex gap-2 align-items-center">
+            <button class="dark-mode-toggle" id="darkModeToggle">
+                <i class="bi bi-moon-fill"></i>
+            </button>
+            <div class="position-relative" id="cartBadgeContainer" style="display: none;">
+                <i class="bi bi-cart3" style="font-size: 1.5rem; cursor: pointer;" id="cartIcon"></i>
+                <span class="badge-cart" id="cartBadge">0</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Page -->
+    <div id="loginPage" class="page active">
+        <div class="auth-container">
+            <div class="auth-logo">☕</div>
+            <h2 class="auth-title">Masuk ke KopiKu</h2>
+            <form id="loginForm">
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-control" id="loginEmail" placeholder="email@example.com" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-control" id="loginPassword" placeholder="Minimal 6 karakter" required>
+                </div>
+                <div class="mb-3 form-check">
+                    <input type="checkbox" class="form-check-input" id="rememberMe">
+                    <label class="form-check-label" for="rememberMe">Ingat Saya</label>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 mb-3">Masuk</button>
+                <div class="text-center">
+                    <small>Belum punya akun? <a href="#" id="goToRegister" class="text-decoration-none" style="color: var(--primary-color); font-weight: 600;">Daftar Sekarang</a></small>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Register Page -->
+    <div id="registerPage" class="page">
+        <div class="auth-container">
+            <div class="auth-logo">☕</div>
+            <h2 class="auth-title">Daftar Akun Baru</h2>
+            <form id="registerForm">
+                <div class="mb-3">
+                    <label class="form-label">Nama Lengkap</label>
+                    <input type="text" class="form-control" id="registerName" placeholder="Nama Anda" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-control" id="registerEmail" placeholder="email@example.com" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-control" id="registerPassword" placeholder="Minimal 6 karakter" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Konfirmasi Password</label>
+                    <input type="password" class="form-control" id="registerConfirmPassword" placeholder="Ulangi password" required>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 mb-3">Daftar</button>
+                <div class="text-center">
+                    <small>Sudah punya akun? <a href="#" id="goToLogin" class="text-decoration-none" style="color: var(--primary-color); font-weight: 600;">Masuk</a></small>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Home Page -->
+    <div id="homePage" class="page">
+        <div class="container py-4">
+            <div class="text-center mb-4">
+                <h2 style="color: var(--primary-color); font-weight: 700;">Selamat Datang, <span id="userName"></span>! ☕</h2>
+                <p class="text-muted">Pesan kopi favoritmu sekarang</p>
+            </div>
+            
+            <!-- Search Box -->
+            <div class="search-box">
+                <i class="bi bi-search"></i>
+                <input type="text" class="form-control" id="searchInput" placeholder="Cari menu kopi...">
+            </div>
+
+            <!-- Category Filter -->
+            <div class="category-filter">
+                <button class="category-btn active" data-category="all">Semua</button>
+                <button class="category-btn" data-category="espresso">Espresso</button>
+                <button class="category-btn" data-category="manual">Manual Brew</button>
+                <button class="category-btn" data-category="cold">Cold Brew</button>
+                <button class="category-btn" data-category="favorit">Favorit ⭐</button>
+            </div>
+
+            <div class="row" id="menuList"></div>
+        </div>
+    </div>
+
+    <!-- Cart Page -->
+    <div id="cartPage" class="page">
+        <div class="container py-4">
+            <h2 style="color: var(--primary-color); font-weight: 700;" class="mb-4">🛒 Keranjang Pesanan</h2>
+            <div id="cartItems"></div>
+            <div id="cartTotal"></div>
+            <button class="btn btn-primary w-100 mt-3" onclick="showPaymentModal()" id="checkoutBtn">Lanjut Pembayaran</button>
+        </div>
+    </div>
+
+    <!-- History Page -->
+    <div id="historyPage" class="page">
+        <div class="container py-4">
+            <h2 style="color: var(--primary-color); font-weight: 700;" class="mb-4">📋 Riwayat Transaksi</h2>
+            <div id="historyList"></div>
+        </div>
+    </div>
+
+    <!-- Profile Page -->
+    <div id="profilePage" class="page">
+        <div class="container py-4">
+            <h2 style="color: var(--primary-color); font-weight: 700;" class="mb-4">👤 Profil Saya</h2>
+            
+            <div class="auth-container">
+                <div class="text-center mb-4">
+                    <div style="width: 100px; height: 100px; background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto; color: white; font-size: 3rem;">
+                        <i class="bi bi-person-fill"></i>
+                    </div>
+                </div>
+                
+                <form id="profileForm">
+                    <div class="mb-3">
+                        <label class="form-label">Nama Lengkap</label>
+                        <input type="text" class="form-control" id="profileName" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-control" id="profileEmail" readonly style="background: var(--cream);">
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 mb-3">Update Profil</button>
+                    <button type="button" class="btn btn-outline-danger w-100" id="logoutBtn">Logout</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav" id="bottomNav" style="display: none !important;">
+        <a href="#" class="nav-item active" data-page="home">
+            <i class="bi bi-house-fill"></i>
+            <span>Home</span>
+        </a>
+        <a href="#" class="nav-item" data-page="cart">
+            <i class="bi bi-cart3"></i>
+            <span>Keranjang</span>
+        </a>
+        <a href="#" class="nav-item" data-page="history">
+            <i class="bi bi-clock-history"></i>
+            <span>Riwayat</span>
+        </a>
+        <a href="#" class="nav-item" data-page="profile">
+            <i class="bi bi-person-fill"></i>
+            <span>Akun</span>
+        </a>
+    </div>
+
+    <!-- Payment Modal -->
+    <div class="modal fade" id="paymentModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" style="color: var(--primary-color); font-weight: 600;">Pilih Metode Pembayaran</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" id="closePaymentModal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="payment-method" data-payment="qris">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-qr-code" style="font-size: 2rem; color: var(--primary-color);"></i>
+                            <div class="ms-3">
+                                <h6 class="mb-0">QRIS</h6>
+                                <small class="text-muted">Scan QR Code</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="payment-method" data-payment="gopay">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-wallet2" style="font-size: 2rem; color: #00AA13;"></i>
+                            <div class="ms-3">
+                                <h6 class="mb-0">GoPay</h6>
+                                <small class="text-muted">E-Wallet</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="payment-method" data-payment="ovo">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-wallet2" style="font-size: 2rem; color: #4C3494;"></i>
+                            <div class="ms-3">
+                                <h6 class="mb-0">OVO</h6>
+                                <small class="text-muted">E-Wallet</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="payment-method" data-payment="transfer">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-bank" style="font-size: 2rem; color: var(--primary-color);"></i>
+                            <div class="ms-3">
+                                <h6 class="mb-0">Transfer Bank</h6>
+                                <small class="text-muted">BCA, Mandiri, BNI, BRI</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div class="modal fade" id="successModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-body">
+                    <div class="success-animation">
+                        <i class="bi bi-check-circle-fill success-icon"></i>
+                        <h3 class="mt-3" style="color: var(--primary-color); font-weight: 600;">Pembayaran Berhasil!</h3>
+                        <p class="text-muted">Pesanan Anda sedang diproses</p>
+                        <p class="mb-0"><strong>No. Pesanan: <span id="orderNumber"></span></strong></p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary w-100" id="backToHomeBtn">Kembali ke Home</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Data Menu Kopi
+        const menuData = [
+            {
+                id: 1,
+                name: "Espresso Single",
+                price: 15000,
+                category: "espresso",
+                description: "Kopi espresso single shot yang kuat dan pekat",
+                image: 'assets/espresso.jpg'
+            },
+            {
+                id: 2,
+                name: "Cappuccino",
+                price: 25000,
+                category: "espresso",
+                description: "Espresso dengan susu dan foam yang lembut",
+                image: 'assets/cappucino.jpg'
+            },
+            {
+                id: 3,
+                name: "Cafe Latte",
+                price: 28000,
+                category: "espresso",
+                description: "Espresso dengan susu steamed yang creamy",
+                image: 'assets/cafelatte.jpg'
+            },
+            {
+                id: 4,
+                name: "V60 Pour Over",
+                price: 22000,
+                category: "manual",
+                description: "Kopi manual brew dengan V60 dripper",
+                image: 'assets/manualbrew.jpg'
+            },
+            {
+                id: 5,
+                name: "Aeropress",
+                price: 20000,
+                category: "manual",
+                description: "Kopi dengan metode Aeropress yang smooth",
+                image: 'assets/aeropress.jpg'
+            },
+            {
+                id: 6,
+                name: "Cold Brew",
+                price: 30000,
+                category: "cold",
+                description: "Kopi dingin yang diseduh selama 12 jam",
+                image: 'assets/coldbrew.jpg'
+            },
+            {
+                id: 7,
+                name: "Es Kopi Susu",
+                price: 18000,
+                category: "cold",
+                description: "Kopi dengan susu segar dan es batu",
+                image: 'assets/kopisusu.jpg'
+            },
+            {
+                id: 8,
+                name: "Affogato",
+                price: 32000,
+                category: "espresso",
+                description: "Espresso shot dengan es krim vanilla",
+                image: 'assets/affogato.jpg'
+            }
+        ];
+
+        // Storage Key Constants
+        const STORAGE_KEYS = {
+            USERS: 'kopiku_users',
+            CURRENT_USER: 'kopiku_current_user',
+            CART: 'kopiku_cart',
+            HISTORY: 'kopiku_history',
+            FAVORITES: 'kopiku_favorites',
+            REMEMBER_ME: 'kopiku_remember_me',
+            DARK_MODE: 'kopiku_dark_mode'
+        };
+
+        // Simple password hashing (in production, use proper bcrypt)
+        function hashPassword(password) {
+            let hash = 0;
+            for (let i = 0; i < password.length; i++) {
+                const char = password.charCodeAt(i);
+                hash = ((hash << 5) - hash) + char;
+                hash = hash & hash;
+            }
+            return hash.toString(36);
+        }
+
+        // Global variables
+        let selectedPayment = null;
+
+        // Initialize App
+        function initApp() {
+            // Check dark mode
+            if (localStorage.getItem(STORAGE_KEYS.DARK_MODE) === 'true') {
+                document.body.classList.add('dark-mode');
+                document.getElementById('darkModeToggle').innerHTML = '<i class="bi bi-sun-fill"></i>';
+            }
+
+            // Hide splash screen after 2.5 seconds
+            setTimeout(() => {
+                document.getElementById('splash-screen').style.display = 'none';
+                checkAuth();
+            }, 2500);
+
+            // Initialize event listeners
+            setupEventListeners();
+        }
+
+        // Setup Event Listeners
+        function setupEventListeners() {
+            // Auth forms
+            document.getElementById('loginForm').addEventListener('submit', handleLogin);
+            document.getElementById('registerForm').addEventListener('submit', handleRegister);
+            document.getElementById('profileForm').addEventListener('submit', handleProfileUpdate);
+            
+            // Navigation links
+            document.getElementById('goToRegister').addEventListener('click', (e) => {
+                e.preventDefault();
+                showPage('register');
+            });
+            
+            document.getElementById('goToLogin').addEventListener('click', (e) => {
+                e.preventDefault();
+                showPage('login');
+            });
+            
+            document.getElementById('cartIcon').addEventListener('click', () => {
+                showPage('cart');
+            });
+            
+            document.getElementById('logoutBtn').addEventListener('click', logout);
+            
+            // Bottom navigation
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const page = e.currentTarget.dataset.page;
+                    showPage(page);
+                });
+            });
+            
+            // Category filter
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const category = e.currentTarget.dataset.category;
+                    filterCategory(category);
+                });
+            });
+            
+            // Search
+            document.getElementById('searchInput').addEventListener('input', handleSearch);
+            
+            // Payment methods
+            document.querySelectorAll('.payment-method').forEach(method => {
+                method.addEventListener('click', (e) => {
+                    const paymentType = e.currentTarget.dataset.payment;
+                    selectPayment(paymentType);
+                });
+            });
+            
+            // Modal buttons
+            document.getElementById('closePaymentModal').addEventListener('click', () => {
+                const modal = bootstrap.Modal.getInstance(document.getElementById('paymentModal'));
+                modal.hide();
+            });
+            
+            document.getElementById('backToHomeBtn').addEventListener('click', closeSuccessModal);
+            
+            // Dark mode toggle
+            document.getElementById('darkModeToggle').addEventListener('click', toggleDarkMode);
+        }
+
+        // Check Authentication
+        function checkAuth() {
+            const currentUser = JSON.parse(localStorage.getItem(STORAGE_KEYS.CURRENT_USER));
+            
+            if (currentUser) {
+                // User is logged in
+                showMainApp();
+                loadUserData();
+                renderMenu();
+                updateCartBadge();
+            } else {
+                // Check remember me
+                const rememberMe = localStorage.getItem(STORAGE_KEYS.REMEMBER_ME);
+                if (rememberMe) {
+                    const user = JSON.parse(rememberMe);
+                    localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(user));
+                    showMainApp();
+                    loadUserData();
+                    renderMenu();
+                    updateCartBadge();
+                } else {
+                    showPage('login');
+                }
+            }
+        }
+
+        // Handle Login
+        function handleLogin(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            const rememberMe = document.getElementById('rememberMe').checked;
+            
+            const users = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '[]');
+            const user = users.find(u => u.email === email && u.password === hashPassword(password));
+            
+            if (user) {
+                // Login successful
+                localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(user));
+                
+                if (rememberMe) {
+                    localStorage.setItem(STORAGE_KEYS.REMEMBER_ME, JSON.stringify(user));
+                }
+                
+                showMainApp();
+                loadUserData();
+                renderMenu();
+                updateCartBadge();
+                showNotification('Login berhasil! Selamat datang kembali 😊', 'success');
+            } else {
+                showNotification('Email atau password salah!', 'danger');
+            }
+        }
+
+        // Handle Register
+        function handleRegister(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('registerName').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+            const confirmPassword = document.getElementById('registerConfirmPassword').value;
+            
+            // Validation
+            if (password.length < 6) {
+                showNotification('Password minimal 6 karakter!', 'danger');
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                showNotification('Password tidak cocok!', 'danger');
+                return;
+            }
+            
+            const users = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '[]');
+            
+            if (users.find(u => u.email === email)) {
+                showNotification('Email sudah terdaftar!', 'danger');
+                return;
+            }
+            
+            // Register new user
+            const newUser = {
+                id: Date.now(),
+                name,
+                email,
+                password: hashPassword(password),
+                createdAt: new Date().toISOString()
+            };
+            
+            users.push(newUser);
+            localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+            
+            showNotification('Registrasi berhasil! Silakan login 🎉', 'success');
+            showPage('login');
+            
+            // Auto fill login form
+            document.getElementById('loginEmail').value = email;
+        }
+
+        // Handle Profile Update
+        function handleProfileUpdate(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('profileName').value;
+            const currentUser = JSON.parse(localStorage.getItem(STORAGE_KEYS.CURRENT_USER));
+            
+            // Update user data
+            const users = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '[]');
+            const userIndex = users.findIndex(u => u.id === currentUser.id);
+            
+            if (userIndex !== -1) {
+                users[userIndex].name = name;
+                localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+                
+                currentUser.name = name;
+                localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(currentUser));
+                
+                loadUserData();
+                showNotification('Profil berhasil diupdate! ✅', 'success');
+            }
+        }
+
+        // Logout
+        function logout() {
+            if (confirm('Apakah Anda yakin ingin logout?')) {
+                localStorage.removeItem(STORAGE_KEYS.CURRENT_USER);
+                localStorage.removeItem(STORAGE_KEYS.REMEMBER_ME);
+                
+                // Clear cart
+                localStorage.removeItem(STORAGE_KEYS.CART);
+                
+                showNotification('Logout berhasil. Sampai jumpa! 👋', 'info');
+                
+                // Hide main app
+                document.getElementById('topNav').style.display = 'none';
+                document.getElementById('bottomNav').style.display = 'none';
+                document.getElementById('cartBadgeContainer').style.display = 'none';
+                
+                showPage('login');
+            }
+        }
+
+        // Show Main App
+        function showMainApp() {
+            document.getElementById('topNav').style.display = 'flex';
+            document.getElementById('bottomNav').style.display = 'flex';
+            document.getElementById('cartBadgeContainer').style.display = 'block';
+            showPage('home');
+        }
+
+        // Load User Data
+        function loadUserData() {
+            const currentUser = JSON.parse(localStorage.getItem(STORAGE_KEYS.CURRENT_USER));
+            if (currentUser) {
+                document.getElementById('userName').textContent = currentUser.name;
+                document.getElementById('profileName').value = currentUser.name;
+                document.getElementById('profileEmail').value = currentUser.email;
+            }
+        }
+
+        // Render Menu
+        function renderMenu(filter = 'all', searchTerm = '') {
+            const menuList = document.getElementById('menuList');
+            const favorites = JSON.parse(localStorage.getItem(STORAGE_KEYS.FAVORITES) || '[]');
+            
+            let filteredMenu = menuData;
+            
+            // Filter by category
+            if (filter === 'favorit') {
+                filteredMenu = menuData.filter(item => favorites.includes(item.id));
+            } else if (filter !== 'all') {
+                filteredMenu = menuData.filter(item => item.category === filter);
+            }
+            
+            // Filter by search
+            if (searchTerm) {
+                filteredMenu = filteredMenu.filter(item => 
+                    item.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                    item.description.toLowerCase().includes(searchTerm.toLowerCase())
+                );
+            }
+            
+            menuList.innerHTML = '';
+            
+            if (filteredMenu.length === 0) {
+                menuList.innerHTML = '<div class="col-12 text-center py-5"><p class="text-muted">Tidak ada menu yang ditemukan 😕</p></div>';
+                return;
+            }
+            
+            filteredMenu.forEach(item => {
+                const isFavorite = favorites.includes(item.id);
+                
+                menuList.innerHTML += `
+                    <div class="col-md-6 col-lg-4">
+                        <div class="menu-card position-relative">
+                            <button class="favorite-btn ${isFavorite ? 'active' : ''}" onclick="toggleFavorite(${item.id})">
+                                <i class="bi ${isFavorite ? 'bi-heart-fill' : 'bi-heart'}"></i>
+                            </button>
+                            <img src="${item.image}" alt="${item.name}" class="menu-image">
+                            <div class="menu-body">
+                                <h5 class="menu-title">${item.name}</h5>
+                                <p class="text-muted small mb-2">${item.description}</p>
+                                <div class="menu-price">Rp ${item.price.toLocaleString('id-ID')}</div>
+                                <button class="btn btn-primary w-100 mt-2" onclick="addToCart(${item.id})">
+                                    <i class="bi bi-cart-plus"></i> Tambah ke Keranjang
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // Toggle Favorite
+        function toggleFavorite(itemId) {
+            const favorites = JSON.parse(localStorage.getItem(STORAGE_KEYS.FAVORITES) || '[]');
+            const index = favorites.indexOf(itemId);
+            
+            if (index > -1) {
+                favorites.splice(index, 1);
+                showNotification('Dihapus dari favorit', 'info');
+            } else {
+                favorites.push(itemId);
+                showNotification('Ditambahkan ke favorit ⭐', 'success');
+            }
+            
+            localStorage.setItem(STORAGE_KEYS.FAVORITES, JSON.stringify(favorites));
+            
+            // Re-render if on favorites filter
+            const activeCategory = document.querySelector('.category-btn.active');
+            if (activeCategory && activeCategory.dataset.category === 'favorit') {
+                renderMenu('favorit');
+            } else {
+                const searchTerm = document.getElementById('searchInput').value;
+                renderMenu('all', searchTerm);
+            }
+        }
+
+        // Filter Category
+        function filterCategory(category) {
+            // Update active button
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            const activeBtn = document.querySelector(`[data-category="${category}"]`);
+            if (activeBtn) {
+                activeBtn.classList.add('active');
+            }
+            
+            const searchTerm = document.getElementById('searchInput').value;
+            renderMenu(category, searchTerm);
+        }
+
+        // Handle Search
+        function handleSearch(e) {
+            const searchTerm = e.target.value;
+            const activeCategoryBtn = document.querySelector('.category-btn.active');
+            const category = activeCategoryBtn ? activeCategoryBtn.dataset.category : 'all';
+            
+            renderMenu(category, searchTerm);
+        }
+
+        // Add to Cart
+        function addToCart(itemId) {
+            const currentUser = JSON.parse(localStorage.getItem(STORAGE_KEYS.CURRENT_USER));
+            if (!currentUser) {
+                showNotification('Silakan login terlebih dahulu!', 'danger');
+                showPage('login');
+                return;
+            }
+            
+            const cartKey = `${STORAGE_KEYS.CART}_${currentUser.id}`;
+            const cart = JSON.parse(localStorage.getItem(cartKey) || '[]');
+            
+            const item = menuData.find(m => m.id === itemId);
+            const existingItem = cart.find(c => c.id === itemId);
+            
+            if (existingItem) {
+                existingItem.quantity++;
+            } else {
+                cart.push({ ...item, quantity: 1 });
+            }
+            
+            localStorage.setItem(cartKey, JSON.stringify(cart));
+            updateCartBadge();
+            showNotification(`${item.name} ditambahkan ke keranjang! 🛒`, 'success');
+        }
+
+        // Update Cart Badge
+        function updateCartBadge() {
+            const currentUser = JSON.parse(localStorage.getItem(STORAGE_KEYS.CURRENT_USER));
+            if (!currentUser) return;
+            
+            const cartKey = `${STORAGE_KEYS.CART}_${currentUser.id}`;
+            const cart = JSON.parse(localStorage.getItem(cartKey) || '[]');
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            
+            document.getElementById('cartBadge').textContent = totalItems;
+        }
+
+        // Render Cart
+        function renderCart() {
+            const currentUser = JSON.parse(localStorage.getItem(STORAGE_KEYS.CURRENT_USER));
+            if (!currentUser) {
+                document.getElementById('cartItems').innerHTML = '<div class="text-center py-5"><i class="bi bi-cart-x" style="font-size: 4rem; color: var(--secondary-color);"></i><p class="text-muted mt-3">Silakan login terlebih dahulu</p></div>';
+                return;
+            }
+            
+            const cartKey = `${STORAGE_KEYS.CART}_${currentUser.id}`;
+            const cart = JSON.parse(localStorage.getItem(cartKey) || '[]');
+            
+            const cartItems = document.getElementById('cartItems');
+            const cartTotal = document.getElementById('cartTotal');
+            const checkoutBtn = document.getElementById('checkoutBtn');
+            
+            if (cart.length === 0) {
+                cartItems.innerHTML = '<div class="text-center py-5"><i class="bi bi-cart-x" style="font-size: 4rem; color: var(--secondary-color);"></i><p class="text-muted mt-3">Keranjang kosong</p></div>';
+                cartTotal.innerHTML = '';
+                checkoutBtn.style.display = 'none';
+                return;
+            }
+            
+            checkoutBtn.style.display = 'block';
+            
+            let total = 0;
+            cartItems.innerHTML = '';
+            
+            cart.forEach((item, index) => {
+                const subtotal = item.price * item.quantity;
+                total += subtotal;
+                
+                cartItems.innerHTML += `
+                    <div class="cart-item">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div>
+                                <h6 class="mb-1">${item.name}</h6>
+                                <p class="text-muted small mb-0">Rp ${item.price.toLocaleString('id-ID')}</p>
+                            </div>
+                            <button class="btn btn-sm btn-outline-danger" onclick="removeFromCart(${index})">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="quantity-control">
+                                <button class="quantity-btn" onclick="updateQuantity(${index}, -1)">
+                                    <i class="bi bi-dash"></i>
+                                </button>
+                                <span class="mx-3"><strong>${item.quantity}</strong></span>
+                                <button class="quantity-btn" onclick="updateQuantity(${index}, 1)">
+                                    <i class="bi bi-plus"></i>
+                                </button>
+                            </div>
+                            <div>
+                                <strong style="color: var(--primary-color);">Rp ${subtotal.toLocaleString('id-ID')}</strong>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            cartTotal.innerHTML = `
+                <div class="cart-total">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Subtotal</span>
+                        <strong>Rp ${total.toLocaleString('id-ID')}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Pajak (10%)</span>
+                        <strong>Rp ${(total * 0.1).toLocaleString('id-ID')}</strong>
+                    </div>
+                    <hr style="border-color: rgba(255,255,255,0.3);">
+                    <div class="d-flex justify-content-between">
+                        <h5 class="mb-0">Total</h5>
+                        <h5 class="mb-0">Rp ${(total * 1.1).toLocaleString('id-ID')}</h5>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Update Quantity
+        function updateQuantity(index, change) {
+            const currentUser = JSON.parse(localStorage.getItem(STORAGE_KEYS.CURRENT_USER));
+            const cartKey = `${STORAGE_KEYS.CART}_${currentUser.id}`;
+            const cart = JSON.parse(localStorage.getItem(cartKey) || '[]');
+            
+            cart[index].quantity += change;
+            
+            if (cart[index].quantity <= 0) {
+                cart.splice(index, 1);
+            }
+            
+            localStorage.setItem(cartKey, JSON.stringify(cart));
+            renderCart();
+            updateCartBadge();
+        }
+
+        // Remove from Cart
+        function removeFromCart(index) {
+            const currentUser = JSON.parse(localStorage.getItem(STORAGE_KEYS.CURRENT_USER));
+            const cartKey = `${STORAGE_KEYS.CART}_${currentUser.id}`;
+            const cart = JSON.parse(localStorage.getItem(cartKey) || '[]');
+            
+            cart.splice(index, 1);
+            localStorage.setItem(cartKey, JSON.stringify(cart));
+            renderCart();
+            updateCartBadge();
+            showNotification('Item dihapus dari keranjang', 'info');
+        }
+
+        // Show Payment Modal
+        function showPaymentModal() {
+            const currentUser = JSON.parse(localStorage.getItem(STORAGE_KEYS.CURRENT_USER));
+            const cartKey = `${STORAGE_KEYS.CART}_${currentUser.id}`;
+            const cart = JSON.parse(localStorage.getItem(cartKey) || '[]');
+            
+            if (cart.length === 0) {
+                showNotification('Keranjang kosong!', 'danger');
+                return;
+            }
+            
+            selectedPayment = null;
+            
+            // Reset payment method selection
+            document.querySelectorAll('.payment-method').forEach(el => {
+                el.classList.remove('selected');
+            });
+            
+            const modal = new bootstrap.Modal(document.getElementById('paymentModal'));
+            modal.show();
+        }
+
+        // Select Payment
+        function selectPayment(method) {
+            selectedPayment = method;
+            
+            // Update UI
+            document.querySelectorAll('.payment-method').forEach(el => {
+                el.classList.remove('selected');
+            });
+            
+            const selectedEl = document.querySelector(`[data-payment="${method}"]`);
+            if (selectedEl) {
+                selectedEl.classList.add('selected');
+                
+                // Process payment after short delay
+                setTimeout(() => {
+                    processPayment(method);
+                }, 500);
+            }
+        }
+
+        // Process Payment
+        function processPayment(method) {
+            const currentUser = JSON.parse(localStorage.getItem(STORAGE_KEYS.CURRENT_USER));
+            const cartKey = `${STORAGE_KEYS.CART}_${currentUser.id}`;
+            const cart = JSON.parse(localStorage.getItem(cartKey) || '[]');
+            
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0) * 1.1;
+            
+            // Create transaction
+            const transaction = {
+                id: 'ORD' + Date.now(),
+                userId: currentUser.id,
+                items: [...cart],
+                total: total,
+                paymentMethod: method,
+                status: 'processing',
+                createdAt: new Date().toISOString()
+            };
+            
+            // Save to history
+            const historyKey = `${STORAGE_KEYS.HISTORY}_${currentUser.id}`;
+            const history = JSON.parse(localStorage.getItem(historyKey) || '[]');
+            history.unshift(transaction);
+            localStorage.setItem(historyKey, JSON.stringify(history));
+            
+            // Clear cart
+            localStorage.removeItem(cartKey);
+            updateCartBadge();
+            
+            // Close payment modal
+            const paymentModal = bootstrap.Modal.getInstance(document.getElementById('paymentModal'));
+            if (paymentModal) {
+                paymentModal.hide();
+            }
+            
+            // Show success modal
+            document.getElementById('orderNumber').textContent = transaction.id;
+            const successModal = new bootstrap.Modal(document.getElementById('successModal'));
+            successModal.show();
+            
+            // Update status to completed after 3 seconds (simulation)
+            setTimeout(() => {
+                transaction.status = 'completed';
+                const updatedHistory = JSON.parse(localStorage.getItem(historyKey) || '[]');
+                const index = updatedHistory.findIndex(h => h.id === transaction.id);
+                if (index !== -1) {
+                    updatedHistory[index].status = 'completed';
+                    localStorage.setItem(historyKey, JSON.stringify(updatedHistory));
+                }
+            }, 3000);
+        }
+
+        // Close Success Modal
+        function closeSuccessModal() {
+            const modal = bootstrap.Modal.getInstance(document.getElementById('successModal'));
+            if (modal) {
+                modal.hide();
+            }
+            showPage('home');
+        }
+
+        // Render History
+        function renderHistory() {
+            const currentUser = JSON.parse(localStorage.getItem(STORAGE_KEYS.CURRENT_USER));
+            if (!currentUser) {
+                document.getElementById('historyList').innerHTML = '<div class="text-center py-5"><i class="bi bi-clock-history" style="font-size: 4rem; color: var(--secondary-color);"></i><p class="text-muted mt-3">Silakan login terlebih dahulu</p></div>';
+                return;
+            }
+            
+            const historyKey = `${STORAGE_KEYS.HISTORY}_${currentUser.id}`;
+            const history = JSON.parse(localStorage.getItem(historyKey) || '[]');
+            
+            const historyList = document.getElementById('historyList');
+            
+            if (history.length === 0) {
+                historyList.innerHTML = '<div class="text-center py-5"><i class="bi bi-clock-history" style="font-size: 4rem; color: var(--secondary-color);"></i><p class="text-muted mt-3">Belum ada riwayat transaksi</p></div>';
+                return;
+            }
+            
+            historyList.innerHTML = '';
+            
+            history.forEach(transaction => {
+                const date = new Date(transaction.createdAt);
+                const formattedDate = date.toLocaleDateString('id-ID', { 
+                    day: 'numeric', 
+                    month: 'long', 
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+                
+                const statusClass = transaction.status === 'completed' ? 'status-completed' : 'status-processing';
+                const statusText = transaction.status === 'completed' ? 'Selesai' : 'Diproses';
+                
+                historyList.innerHTML += `
+                    <div class="history-card">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div>
+                                <h6 class="mb-1" style="color: var(--primary-color);">${transaction.id}</h6>
+                                <small class="text-muted">${formattedDate}</small>
+                            </div>
+                            <span class="status-badge ${statusClass}">${statusText}</span>
+                        </div>
+                        <div class="mb-2">
+                            ${transaction.items.map(item => `
+                                <div class="d-flex justify-content-between mb-1">
+                                    <small>${item.name} x${item.quantity}</small>
+                                    <small>Rp ${(item.price * item.quantity).toLocaleString('id-ID')}</small>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <small class="text-muted">Metode: ${transaction.paymentMethod.toUpperCase()}</small>
+                            </div>
+                            <strong style="color: var(--primary-color);">Rp ${transaction.total.toLocaleString('id-ID')}</strong>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // Show Page
+        function showPage(pageName) {
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // Show selected page
+            const page = document.getElementById(pageName + 'Page');
+            if (page) {
+                page.classList.add('active');
+            }
+            
+            // Update bottom nav active state
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            const activeNav = document.querySelector(`[data-page="${pageName}"]`);
+            if (activeNav) {
+                activeNav.classList.add('active');
+            }
+            
+            // Load page-specific content
+            if (pageName === 'cart') {
+                renderCart();
+            } else if (pageName === 'history') {
+                renderHistory();
+            }
+        }
+
+        // Toggle Dark Mode
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+            const isDark = document.body.classList.contains('dark-mode');
+            localStorage.setItem(STORAGE_KEYS.DARK_MODE, isDark);
+            
+            this.innerHTML = isDark ? '<i class="bi bi-sun-fill"></i>' : '<i class="bi bi-moon-fill"></i>';
+        }
+
+        // Show Notification
+        function showNotification(message, type = 'info') {
+            // Create toast element
+            const toastContainer = document.createElement('div');
+            toastContainer.style.cssText = 'position: fixed; top: 80px; right: 20px; z-index: 9999;';
+            
+            const colors = {
+                success: '#28a745',
+                danger: '#dc3545',
+                info: '#17a2b8',
+                warning: '#ffc107'
+            };
+            
+            toastContainer.innerHTML = `
+                <div class="alert alert-${type} alert-dismissible fade show" role="alert" style="background: ${colors[type]}; color: white; border: none; box-shadow: 0 5px 15px rgba(0,0,0,0.2); min-width: 300px;">
+                    ${message}
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"></button>
+                </div>
+            `;
+            
+            document.body.appendChild(toastContainer);
+            
+            setTimeout(() => {
+                toastContainer.remove();
+            }, 3000);
+        }
+
+        // Create manifest
+        const manifest = {
+            name: 'KopiKu Order',
+            short_name: 'KopiKu',
+            description: 'Aplikasi pemesanan kopi online',
+            start_url: '.',
+            display: 'standalone',
+            background_color: '#6F4E37',
+            theme_color: '#6F4E37',
+            icons: [
+                {
+                    src: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="512" height="512"%3E%3Crect fill="%236F4E37" width="512" height="512" rx="100"/%3E%3Ctext x="50%25" y="50%25" font-size="300" text-anchor="middle" dy=".35em"%3E☕%3C/text%3E%3C/svg%3E',
+                    sizes: '512x512',
+                    type: 'image/svg+xml'
+                }
+            ]
+        };
+        
+        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+        const manifestUrl = URL.createObjectURL(manifestBlob);
+        document.getElementById('manifest-placeholder').setAttribute('href', manifestUrl);
+
+        // Initialize app on load
+        window.addEventListener('load', initApp);
+    </script>
+</body>
+</html>
